@@ -528,6 +528,13 @@ document.addEventListener("DOMContentLoaded", () => {
         <span class="tooltip-text">Regular meetings at this time throughout the semester</span>
       </p>
       ${capacityIndicator}
+      <div class="share-buttons">
+        <span class="share-label">Share:</span>
+        <button type="button" class="share-button" data-share="facebook" title="Share on Facebook" aria-label="Share on Facebook">Facebook</button>
+        <button type="button" class="share-button" data-share="twitter" title="Share on X" aria-label="Share on X">X</button>
+        <button type="button" class="share-button" data-share="email" title="Share by email" aria-label="Share by email">Email</button>
+        <button type="button" class="share-button" data-share="copy" title="Copy link" aria-label="Copy link">Copy link</button>
+      </div>
       <div class="participants-list">
         <h5>Current Participants:</h5>
         <ul>
@@ -570,6 +577,32 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       </div>
     `;
+
+    // Share buttons
+    const shareText = `Check out "${name}" at our school: ${details.description} (${formattedSchedule})`;
+    const shareUrl = window.location.href.split("#")[0];
+    activityCard.querySelectorAll(".share-button").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const text = encodeURIComponent(shareText);
+        const url = encodeURIComponent(shareUrl);
+        const type = button.dataset.share;
+        if (type === "facebook") {
+          window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, "_blank", "noopener");
+        } else if (type === "twitter") {
+          window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, "_blank", "noopener");
+        } else if (type === "email") {
+          window.location.href = `mailto:?subject=${encodeURIComponent(name)}&body=${text}%0A%0A${url}`;
+        } else {
+          try {
+            await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+            button.textContent = "Copied!";
+            setTimeout(() => (button.textContent = "Copy link"), 2000);
+          } catch (e) {
+            window.prompt("Copy this text:", `${shareText} ${shareUrl}`);
+          }
+        }
+      });
+    });
 
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
