@@ -866,3 +866,28 @@ document.addEventListener("DOMContentLoaded", () => {
   initializeFilters();
   fetchActivities();
 });
+
+// Dark mode toggle
+document.addEventListener("DOMContentLoaded", () => {
+  const toggle = document.getElementById("theme-toggle");
+  const applyTheme = (theme) => {
+    document.documentElement.setAttribute("data-theme", theme);
+    const isDark = theme === "dark";
+    toggle.textContent = isDark ? "☀️" : "🌙";
+    toggle.setAttribute(
+      "aria-label",
+      isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+  };
+
+  applyTheme(localStorage.getItem("theme") === "dark" ? "dark" : "light");
+
+  toggle.addEventListener("click", () => {
+    const next =
+      document.documentElement.getAttribute("data-theme") === "dark"
+        ? "light"
+        : "dark";
+    localStorage.setItem("theme", next);
+    applyTheme(next);
+  });
+});
